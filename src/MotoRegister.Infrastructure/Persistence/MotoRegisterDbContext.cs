@@ -16,6 +16,7 @@ public class MotoRegisterDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.HasPostgresExtension("citext");
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(MotoRegisterDbContext).Assembly);
     }
 

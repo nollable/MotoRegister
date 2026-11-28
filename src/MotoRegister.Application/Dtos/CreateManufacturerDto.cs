@@ -1,3 +1,8 @@
-﻿namespace MotoRegister.Application.Dtos;
+﻿using System.ComponentModel.DataAnnotations;
 
-public record CreateManufacturerDto(string Name, string? Country, int? FoundedYear);
+namespace MotoRegister.Application.Dtos;
+
+public record CreateManufacturerDto(
+    [Required, StringLength(100)] string Name,
+    [StringLength(100)] string? Country,
+    [Range(1800, 2100)] int? FoundedYear);

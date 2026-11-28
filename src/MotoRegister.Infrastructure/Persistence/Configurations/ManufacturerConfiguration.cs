@@ -9,8 +9,11 @@ public class ManufacturerConfiguration : IEntityTypeConfiguration<Manufacturer>
     public void Configure(EntityTypeBuilder<Manufacturer> builder)
     {
         builder.Property(m => m.Name)
-            .HasMaxLength(100)
+            .HasColumnType("citext")
             .IsRequired();
+
+        builder.ToTable(t => t.HasCheckConstraint(
+            "CK_Manufacturers_Name_Length", "char_length(\"Name\") <= 100"));
 
         builder.HasIndex(m => m.Name)
             .IsUnique();

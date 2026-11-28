@@ -19,6 +19,7 @@ namespace MotoRegister.Infrastructure.Persistence.Migrations
                 .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
+            NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "citext");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
             modelBuilder.Entity("MotoRegister.Domain.Entities.Manufacturer", b =>
@@ -38,8 +39,7 @@ namespace MotoRegister.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                        .HasColumnType("citext");
 
                     b.Property<string>("WikidataId")
                         .HasColumnType("text");
@@ -49,7 +49,10 @@ namespace MotoRegister.Infrastructure.Persistence.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("Manufacturers");
+                    b.ToTable("Manufacturers", t =>
+                        {
+                            t.HasCheckConstraint("CK_Manufacturers_Name_Length", "char_length(\"Name\") <= 100");
+                        });
                 });
 
             modelBuilder.Entity("MotoRegister.Domain.Entities.Model", b =>
@@ -65,8 +68,7 @@ namespace MotoRegister.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                        .HasColumnType("citext");
 
                     b.Property<int?>("ProductionYearEnd")
                         .HasColumnType("integer");
@@ -79,7 +81,10 @@ namespace MotoRegister.Infrastructure.Persistence.Migrations
                     b.HasIndex("ManufacturerId", "Name")
                         .IsUnique();
 
-                    b.ToTable("Models");
+                    b.ToTable("Models", t =>
+                        {
+                            t.HasCheckConstraint("CK_Models_Name_Length", "char_length(\"Name\") <= 100");
+                        });
                 });
 
             modelBuilder.Entity("MotoRegister.Domain.Entities.Model", b =>
