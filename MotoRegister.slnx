@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MotoRegister.Api/MotoRegister.Api.csproj" />
+    <Project Path="src/MotoRegister.Application/MotoRegister.Application.csproj" />
+    <Project Path="src/MotoRegister.Domain/MotoRegister.Domain.csproj" />
+    <Project Path="src/MotoRegister.Infrastructure/MotoRegister.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MotoRegister.Tests/MotoRegister.Tests.csproj" />
+  </Folder>
+</Solution>
