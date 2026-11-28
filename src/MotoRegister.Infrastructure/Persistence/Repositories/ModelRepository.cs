@@ -17,28 +17,32 @@ public class ModelRepository : IModelRepository
     {
         return await _context.Models
             .AsNoTracking()
-            .OrderBy(m => m.Name)
+            .Include(m => m.Manufacturer)
+            .OrderBy(m => m.Manufacturer.Name)
+            .ThenBy(m => m.Name)
             .ToListAsync();
     }
 
-    public Task<Manufacturer?> GetByIdAsync(int id)
+    public Task<Model?> GetByIdAsync(int id)
     {
-        return _context.Manufacturers.FirstOrDefaultAsync(m => m.Id == id);
+        return _context.Models
+            .Include(m => m.Manufacturer)
+            .FirstOrDefaultAsync(m => m.Id == id);
     }
 
-    public Task<bool> ExistsByNameAsync(string name)
+    public Task<bool> ExistsAsync(int manufacturerId, string name)
     {
-        return _context.Manufacturers.AnyAsync(m => m.Name == name);
+        return _context.Models.AnyAsync(m => m.ManufacturerId == manufacturerId && m.Name == name);
     }
 
-    public void Add(Manufacturer manufacturer)
+    public void Add(Model model)
     {
-        _context.Manufacturers.Add(manufacturer);
+        _context.Models.Add(model);
     }
 
-    public void Remove(Manufacturer manufacturer)
+    public void Remove(Model model)
     {
-        _context.Manufacturers.Remove(manufacturer);
+        _context.Models.Remove(model);
     }
 
     public Task SaveChangesAsync()

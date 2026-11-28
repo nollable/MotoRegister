@@ -6,7 +6,7 @@ public interface IModelRepository
 {
     Task<IReadOnlyList<Model>> GetAllAsync();
     Task<Model?> GetByIdAsync(int id);
-    Task<bool> ExistsByNameAsync(string name);
+    Task<bool> ExistsAsync(int manufacturerId, string name);
     void Add(Model model);
     void Remove(Model model);
     Task SaveChangesAsync();

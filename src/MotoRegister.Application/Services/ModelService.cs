@@ -7,57 +7,67 @@ namespace MotoRegister.Application.Services;
 
 public class ModelService : IModelService
 {
-    private readonly IModelRepository _repository;
+    private readonly IModelRepository _modelRepository;
+    private readonly IManufacturerRepository _manufacturerRepository;
 
-    public ModelService(IModelRepository repository)
+    public ModelService(IModelRepository modelRepository, IManufacturerRepository manufacturerRepository)
     {
-        _repository = repository;
+        _modelRepository = modelRepository;
+        _manufacturerRepository = manufacturerRepository;
     }
 
     public async Task<IReadOnlyList<ModelDto>> GetAllAsync()
     {
-        var models = await _repository.GetAllAsync();
+        var models = await _modelRepository.GetAllAsync();
         return models.Select(ToDto).ToList();
     }
 
     public async Task<ModelDto?> GetByIdAsync(int id)
     {
-        var model = await _repository.GetByIdAsync(id);
+        var model = await _modelRepository.GetByIdAsync(id);
         return model is null ? null : ToDto(model);
     }
 
     public async Task<ModelDto> CreateAsync(CreateModelDto dto)
     {
+        var manufacturer = await _manufacturerRepository.GetByIdAsync(dto.ManufacturerId);
+        if (manufacturer is null)
+        {
+            throw new NotFoundException($"Tillverkare med id {dto.ManufacturerId} finns inte.");
+        }
+
         var name = dto.Name.Trim();
 
-        if (await _repository.ExistsByNameAsync(name))
+        if (await _modelRepository.ExistsAsync(dto.ManufacturerId, name))
         {
-            throw new ConflictException($"Tillverkaren '{name}' finns redan.");
+            throw new ConflictException($"Modellen '{name}' finns redan hos {manufacturer.Name}.");
         }
 
         var model = new Model
         {
             Name = name,
+            ManufacturerId = dto.ManufacturerId,
+            Manufacturer = manufacturer,
             ProductionYearStart = dto.ProductionYearStart,
             ProductionYearEnd = dto.ProductionYearEnd
         };
 
-        _repository.Add(model);
-        await _repository.SaveChangesAsync();
+        _modelRepository.Add(model);
+        await _modelRepository.SaveChangesAsync();
 
         return ToDto(model);
     }
 
     public async Task<bool> DeleteAsync(int id)
     {
-        var model = await _repository.GetByIdAsync(id);
+        var model = await _modelRepository.GetByIdAsync(id);
         if (model is null)
         {
             return false;
         }
 
-        _repository.Remove(model);
-        await _repository.SaveChangesAsync();
+        _modelRepository.Remove(model);
+        await _modelRepository.SaveChangesAsync();
         return true;
     }
 
@@ -66,6 +76,8 @@ public class ModelService : IModelService
         return new ModelDto(
             model.Id,
             model.Name,
+            model.ManufacturerId,
+            model.Manufacturer.Name,
             model.ProductionYearStart,
             model.ProductionYearEnd);
     }

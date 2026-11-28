@@ -1,6 +1,5 @@
 using MotoRegister.Application.Services;
 using MotoRegister.Infrastructure;
-using MotoRegister.Application.Services;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -17,6 +16,7 @@ builder.Services.AddInfrastructure(connectionString);
 
 builder.Services.AddScoped<IManufacturerService, ManufacturerService>();
 
+builder.Services.AddScoped<IModelService, ModelService>();
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();

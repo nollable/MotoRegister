@@ -3,8 +3,6 @@ using Microsoft.Extensions.DependencyInjection;
 using MotoRegister.Application.Interfaces;
 using MotoRegister.Infrastructure.Persistence;
 using MotoRegister.Infrastructure.Persistence.Repositories;
-using MotoRegister.Application.Interfaces;
-using MotoRegister.Infrastructure.Persistence.Repositories;
 
 namespace MotoRegister.Infrastructure;
 
