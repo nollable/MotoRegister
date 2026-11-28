@@ -1,0 +1,13 @@
+﻿using MotoRegister.Domain.Entities;
+
+namespace MotoRegister.Application.Interfaces;
+
+public interface IModelRepository
+{
+    Task<IReadOnlyList<Model>> GetAllAsync();
+    Task<Model?> GetByIdAsync(int id);
+    Task<bool> ExistsByNameAsync(string name);
+    void Add(Model model);
+    void Remove(Model model);
+    Task SaveChangesAsync();
+}

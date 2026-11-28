@@ -11,3 +11,4 @@ public class Model
     public int ManufacturerId { get; set; }
     public Manufacturer Manufacturer { get; set; } = null!;
 }
+
