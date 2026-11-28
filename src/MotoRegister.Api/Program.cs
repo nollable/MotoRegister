@@ -1,4 +1,6 @@
+using MotoRegister.Application.Services;
 using MotoRegister.Infrastructure;
+using MotoRegister.Application.Services;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -12,6 +14,8 @@ var connectionString = builder.Configuration.GetConnectionString("MotoRegister")
     ?? throw new InvalidOperationException("Connection string 'MotoRegister' saknas.");
 
 builder.Services.AddInfrastructure(connectionString);
+
+builder.Services.AddScoped<IManufacturerService, ManufacturerService>();
 
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
