@@ -10,4 +10,6 @@ public interface IManufacturerRepository
     void Add(Manufacturer manufacturer);
     void Remove(Manufacturer manufacturer);
     Task SaveChangesAsync();
+
+    Task<bool> HasModelsAsync(int id);
 }

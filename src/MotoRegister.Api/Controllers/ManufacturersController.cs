@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using MotoRegister.Application.Dtos;
-using MotoRegister.Application.Exceptions;
 using MotoRegister.Application.Services;
 
 namespace MotoRegister.Api.Controllers;
@@ -16,6 +15,7 @@ public class ManufacturersController : ControllerBase
         _service = service;
     }
 
+    // GET: api/manufacturers
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<ManufacturerDto>>> GetAll()
     {
@@ -23,6 +23,7 @@ public class ManufacturersController : ControllerBase
         return Ok(manufacturers);
     }
 
+    // GET: api/manufacturers/{id}
     [HttpGet("{id:int}")]
     public async Task<ActionResult<ManufacturerDto>> GetById(int id)
     {
@@ -35,20 +36,15 @@ public class ManufacturersController : ControllerBase
         return Ok(manufacturer);
     }
 
+    // POST: api/manufacturers
     [HttpPost]
     public async Task<ActionResult<ManufacturerDto>> Create(CreateManufacturerDto dto)
     {
-        try
-        {
-            var created = await _service.CreateAsync(dto);
-            return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
-        }
-        catch (ConflictException ex)
-        {
-            return Conflict(new { message = ex.Message });
-        }
+        var created = await _service.CreateAsync(dto);
+        return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
     }
 
+    // DELETE: api/manufacturers/{id}
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {

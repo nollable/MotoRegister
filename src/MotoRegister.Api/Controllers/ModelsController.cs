@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using MotoRegister.Application.Dtos;
-using MotoRegister.Application.Exceptions;
 using MotoRegister.Application.Services;
 
 namespace MotoRegister.Api.Controllers;
@@ -44,19 +43,8 @@ public class ModelsController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<ModelDto>> Create(CreateModelDto dto)
     {
-        try
-        {
-            var created = await _service.CreateAsync(dto);
-            return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
-        }
-        catch (NotFoundException ex)
-        {
-            return NotFound(new { message = ex.Message });
-        }
-        catch (ConflictException ex)
-        {
-            return Conflict(new { message = ex.Message });
-        }
+        var created = await _service.CreateAsync(dto);
+        return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
     }
 
 

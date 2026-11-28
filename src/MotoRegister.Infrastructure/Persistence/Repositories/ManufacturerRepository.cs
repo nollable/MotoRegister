@@ -45,4 +45,9 @@ public class ManufacturerRepository : IManufacturerRepository
     {
         return _context.SaveChangesAsync();
     }
+
+    public Task<bool> HasModelsAsync(int id)
+    {
+        return _context.Models.AnyAsync(m => m.ManufacturerId == id);
+    }
 }

@@ -56,6 +56,14 @@ public class ManufacturerService : IManufacturerService
             return false;
         }
 
+        // Check if the manufacturer has any associated models before deleting
+        if (await _repository.HasModelsAsync(id))
+        {
+            throw new ConflictException(
+                $"Tillverkaren '{manufacturer.Name}' har modeller och kan inte raderas. Radera modellerna först.");
+        }
+
+
         _repository.Remove(manufacturer);
         await _repository.SaveChangesAsync();
         return true;
