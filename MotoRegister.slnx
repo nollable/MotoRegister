@@ -3,6 +3,7 @@
     <Project Path="src/MotoRegister.Api/MotoRegister.Api.csproj" />
     <Project Path="src/MotoRegister.Application/MotoRegister.Application.csproj" />
     <Project Path="src/MotoRegister.Domain/MotoRegister.Domain.csproj" />
+    <Project Path="src/MotoRegister.Importer/MotoRegister.Importer.csproj" />
     <Project Path="src/MotoRegister.Infrastructure/MotoRegister.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/tests/">
