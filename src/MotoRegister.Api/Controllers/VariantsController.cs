@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using MotoRegister.Application.Common;
 using MotoRegister.Application.Dtos;
 using MotoRegister.Application.Queries;
 using MotoRegister.Application.Services;
@@ -19,7 +20,7 @@ public class VariantsController : ControllerBase
 
     // GET: api/variants
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<VariantDto>>> GetAll([FromQuery] VariantQuery query)
+    public async Task<ActionResult<PagedResult<VariantDto>>> GetAll([FromQuery] VariantQuery query)
     {
         var variants = await _service.GetAllAsync(query);
         return Ok(variants);

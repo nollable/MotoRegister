@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using MotoRegister.Application.Common;
 using MotoRegister.Application.Interfaces;
 using MotoRegister.Application.Queries;
 using MotoRegister.Domain.Entities;
@@ -14,7 +15,7 @@ public class VariantRepository : IVariantRepository
         _context = context;
     }
 
-    public async Task<IReadOnlyList<Variant>> GetAllAsync(VariantQuery query)
+    public async Task<PagedResult<Variant>> GetAllAsync(VariantQuery query)
     {
         IQueryable<Variant> variants = _context.Variants
             .AsNoTracking()
@@ -77,11 +78,35 @@ public class VariantRepository : IVariantRepository
                 (v.Name != null && EF.Functions.ILike(v.Name, pattern)));
         }
 
-        return await variants
-            .OrderBy(v => v.Model.Manufacturer.Name)
-            .ThenBy(v => v.Model.Name)
-            .ThenBy(v => v.Year)
+        var totalCount = await variants.CountAsync();
+
+        IOrderedQueryable<Variant> ordered = query.SortBy switch
+        {
+            VariantSortBy.Year => query.Descending
+                ? variants.OrderByDescending(v => v.Year)
+                : variants.OrderBy(v => v.Year),
+
+            VariantSortBy.Power => query.Descending
+                ? variants.OrderBy(v => v.Engine.PowerKw == null).ThenByDescending(v => v.Engine.PowerKw)
+                : variants.OrderBy(v => v.Engine.PowerKw == null).ThenBy(v => v.Engine.PowerKw),
+
+            VariantSortBy.Displacement => query.Descending
+                ? variants.OrderBy(v => v.Engine.DisplacementCc == null).ThenByDescending(v => v.Engine.DisplacementCc)
+                : variants.OrderBy(v => v.Engine.DisplacementCc == null).ThenBy(v => v.Engine.DisplacementCc),
+
+            _ => variants
+                .OrderBy(v => v.Model.Manufacturer.Name)
+                .ThenBy(v => v.Model.Name)
+                .ThenBy(v => v.Year)
+        };
+
+        var items = await ordered
+            .ThenBy(v => v.Id)
+            .Skip((query.Page - 1) * query.PageSize)
+            .Take(query.PageSize)
             .ToListAsync();
+
+        return new PagedResult<Variant>(items, query.Page, query.PageSize, totalCount);
     }
 
     public Task<Variant?> GetByIdAsync(int id)
