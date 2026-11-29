@@ -25,6 +25,62 @@ public class VariantRepository : IVariantRepository
         {
             variants = variants.Where(v => v.Model.ManufacturerId == query.ManufacturerId);
         }
+        
+        if (query.ModelId is not null)
+        {
+            variants = variants.Where(v => v.ModelId == query.ModelId);
+        }
+
+        if (query.YearFrom is not null)
+        {
+            variants = variants.Where(v => v.Year >= query.YearFrom);
+        }
+
+        if (query.YearTo is not null)
+        {
+            variants = variants.Where(v => v.Year <= query.YearTo);
+        }
+
+        if (query.MinCc is not null)
+        {
+            variants = variants.Where(v => v.Engine.DisplacementCc >= query.MinCc);
+        }
+
+        if (query.MaxCc is not null)
+        {
+            variants = variants.Where(v => v.Engine.DisplacementCc <= query.MaxCc);
+        }
+
+        if (query.Category is not null)
+        {
+            variants = variants.Where(v => v.Model.Category == query.Category);
+        }
+
+        if (query.Layout is not null)
+        {
+            variants = variants.Where(v => v.Engine.Layout == query.Layout);
+        }
+
+        if (query.Fuel is not null)
+        {
+            variants = variants.Where(v => v.Engine.Fuel == query.Fuel);
+        }
+
+        if (query.Search is not null)
+        {
+            variants = variants.Where(v => v.Name.Contains(query.Search));
+        }
+
+        // Apply case-insensitive search using ILIKE for PostgreSQL
+        if (!string.IsNullOrWhiteSpace(query.Search))
+        {
+            var pattern = $"%{EscapeLikePattern(query.Search.Trim())}%";
+
+            variants = variants.Where(v =>
+                EF.Functions.ILike(v.Model.Manufacturer.Name, pattern) ||
+                EF.Functions.ILike(v.Model.Name, pattern) ||
+                (v.Name != null && EF.Functions.ILike(v.Name, pattern)));
+        }
 
         return await variants
             .OrderBy(v => v.Model.Manufacturer.Name)
@@ -60,5 +116,15 @@ public class VariantRepository : IVariantRepository
     public Task SaveChangesAsync()
     {
         return _context.SaveChangesAsync();
+    }
+
+
+    // Helper method to escape special characters for ILIKE queries
+    private static string EscapeLikePattern(string input)
+    {
+        return input
+            .Replace("\\", "\\\\")
+            .Replace("%", "\\%")
+            .Replace("_", "\\_");
     }
 }
