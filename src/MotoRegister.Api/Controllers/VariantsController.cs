@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using MotoRegister.Application.Dtos;
+using MotoRegister.Application.Queries;
 using MotoRegister.Application.Services;
 
 namespace MotoRegister.Api.Controllers;
@@ -18,9 +19,9 @@ public class VariantsController : ControllerBase
 
     // GET: api/variants
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<VariantDto>>> GetAll()
+    public async Task<ActionResult<IReadOnlyList<VariantDto>>> GetAll([FromQuery] VariantQuery query)
     {
-        var variants = await _service.GetAllAsync();
+        var variants = await _service.GetAllAsync(query);
         return Ok(variants);
     }
 

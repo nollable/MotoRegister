@@ -2,6 +2,7 @@ using MotoRegister.Application.Dtos;
 using MotoRegister.Application.Exceptions;
 using MotoRegister.Application.Interfaces;
 using MotoRegister.Application.Mapping;
+using MotoRegister.Application.Queries;
 using MotoRegister.Domain.Entities;
 
 namespace MotoRegister.Application.Services;
@@ -17,9 +18,9 @@ public class VariantService : IVariantService
         _modelRepository = modelRepository;
     }
 
-    public async Task<IReadOnlyList<VariantDto>> GetAllAsync()
+    public async Task<IReadOnlyList<VariantDto>> GetAllAsync(VariantQuery query)
     {
-        var variants = await _variantRepository.GetAllAsync();
+        var variants = await _variantRepository.GetAllAsync(query);
         return variants.Select(v => v.ToDto()).ToList();
     }
 

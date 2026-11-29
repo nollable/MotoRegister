@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using MotoRegister.Application.Interfaces;
+using MotoRegister.Application.Queries;
 using MotoRegister.Domain.Entities;
 
 namespace MotoRegister.Infrastructure.Persistence.Repositories;
@@ -13,12 +14,19 @@ public class VariantRepository : IVariantRepository
         _context = context;
     }
 
-    public async Task<IReadOnlyList<Variant>> GetAllAsync()
+    public async Task<IReadOnlyList<Variant>> GetAllAsync(VariantQuery query)
     {
-        return await _context.Variants
+        IQueryable<Variant> variants = _context.Variants
             .AsNoTracking()
             .Include(v => v.Model)
-            .ThenInclude(m => m.Manufacturer)
+                .ThenInclude(m => m.Manufacturer);
+
+        if (query.ManufacturerId is not null)
+        {
+            variants = variants.Where(v => v.Model.ManufacturerId == query.ManufacturerId);
+        }
+
+        return await variants
             .OrderBy(v => v.Model.Manufacturer.Name)
             .ThenBy(v => v.Model.Name)
             .ThenBy(v => v.Year)
