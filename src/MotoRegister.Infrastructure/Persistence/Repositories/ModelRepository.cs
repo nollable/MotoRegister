@@ -35,6 +35,11 @@ public class ModelRepository : IModelRepository
         return _context.Models.AnyAsync(m => m.ManufacturerId == manufacturerId && m.Name == name);
     }
 
+    public Task<bool> HasVariantsAsync(int id)
+    {
+        return _context.Variants.AnyAsync(v => v.ModelId == id);
+    }
+
     public void Add(Model model)
     {
         _context.Models.Add(model);

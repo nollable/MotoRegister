@@ -66,6 +66,12 @@ public class ModelService : IModelService
             return false;
         }
 
+        if (await _modelRepository.HasVariantsAsync(id))
+        {
+            throw new ConflictException(
+                $"Modellen '{model.Name}' har varianter och kan inte raderas. Radera varianterna först.");
+        }
+
         _modelRepository.Remove(model);
         await _modelRepository.SaveChangesAsync();
         return true;
