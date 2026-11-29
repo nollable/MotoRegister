@@ -22,6 +22,7 @@ builder.Services.AddInfrastructure(connectionString);
 // Register application services
 builder.Services.AddScoped<IManufacturerService, ManufacturerService>();
 builder.Services.AddScoped<IModelService, ModelService>();
+builder.Services.AddScoped<IVariantService, VariantService>();
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
