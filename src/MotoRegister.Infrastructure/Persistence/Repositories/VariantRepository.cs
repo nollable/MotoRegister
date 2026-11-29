@@ -66,11 +66,6 @@ public class VariantRepository : IVariantRepository
             variants = variants.Where(v => v.Engine.Fuel == query.Fuel);
         }
 
-        if (query.Search is not null)
-        {
-            variants = variants.Where(v => v.Name.Contains(query.Search));
-        }
-
         // Apply case-insensitive search using ILIKE for PostgreSQL
         if (!string.IsNullOrWhiteSpace(query.Search))
         {
