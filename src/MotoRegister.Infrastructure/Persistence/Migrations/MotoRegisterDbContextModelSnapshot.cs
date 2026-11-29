@@ -80,6 +80,9 @@ namespace MotoRegister.Infrastructure.Persistence.Migrations
                     b.Property<int?>("ProductionYearStart")
                         .HasColumnType("integer");
 
+                    b.Property<string>("WikidataId")
+                        .HasColumnType("text");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ManufacturerId", "Name")

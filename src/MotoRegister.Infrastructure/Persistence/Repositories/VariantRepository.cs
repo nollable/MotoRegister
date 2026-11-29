@@ -70,7 +70,7 @@ public class VariantRepository : IVariantRepository
         // Apply case-insensitive search using ILIKE for PostgreSQL
         if (!string.IsNullOrWhiteSpace(query.Search))
         {
-            var pattern = $"%{EscapeLikePattern(query.Search.Trim())}%";
+            var pattern = LikePattern.Contains(query.Search);
 
             variants = variants.Where(v =>
                 EF.Functions.ILike(v.Model.Manufacturer.Name, pattern) ||
@@ -138,13 +138,4 @@ public class VariantRepository : IVariantRepository
         return _context.SaveChangesAsync();
     }
 
-
-    // Helper method to escape special characters for ILIKE queries
-    private static string EscapeLikePattern(string input)
-    {
-        return input
-            .Replace("\\", "\\\\")
-            .Replace("%", "\\%")
-            .Replace("_", "\\_");
-    }
 }

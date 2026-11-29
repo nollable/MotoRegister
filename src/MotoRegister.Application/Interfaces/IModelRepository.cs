@@ -1,10 +1,12 @@
-﻿using MotoRegister.Domain.Entities;
+﻿using MotoRegister.Application.Common;
+using MotoRegister.Application.Queries;
+using MotoRegister.Domain.Entities;
 
 namespace MotoRegister.Application.Interfaces;
 
 public interface IModelRepository
 {
-    Task<IReadOnlyList<Model>> GetAllAsync();
+    Task<PagedResult<Model>> GetAllAsync(ModelQuery query);
     Task<Model?> GetByIdAsync(int id);
     Task<bool> ExistsAsync(int manufacturerId, string name);
     Task<bool> HasVariantsAsync(int id);

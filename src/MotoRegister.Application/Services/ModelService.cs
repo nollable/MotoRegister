@@ -1,6 +1,8 @@
-﻿using MotoRegister.Application.Dtos;
+﻿using MotoRegister.Application.Common;
+using MotoRegister.Application.Dtos;
 using MotoRegister.Application.Exceptions;
 using MotoRegister.Application.Interfaces;
+using MotoRegister.Application.Queries;
 using MotoRegister.Domain.Entities;
 
 namespace MotoRegister.Application.Services;
@@ -16,10 +18,15 @@ public class ModelService : IModelService
         _manufacturerRepository = manufacturerRepository;
     }
 
-    public async Task<IReadOnlyList<ModelDto>> GetAllAsync()
+    public async Task<PagedResult<ModelDto>> GetAllAsync(ModelQuery query)
     {
-        var models = await _modelRepository.GetAllAsync();
-        return models.Select(ToDto).ToList();
+        var result = await _modelRepository.GetAllAsync(query);
+
+        return new PagedResult<ModelDto>(
+            result.Items.Select(ToDto).ToList(),
+            result.Page,
+            result.PageSize,
+            result.TotalCount);
     }
 
     public async Task<ModelDto?> GetByIdAsync(int id)

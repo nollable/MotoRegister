@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using MotoRegister.Application.Common;
 using MotoRegister.Application.Dtos;
+using MotoRegister.Application.Queries;
 using MotoRegister.Application.Services;
 
 namespace MotoRegister.Api.Controllers;
@@ -16,11 +18,10 @@ public class ModelsController : ControllerBase
     }
 
 
-    // GET: api/models
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<ModelDto>>> GetAll()
+    public async Task<ActionResult<PagedResult<ModelDto>>> GetAll([FromQuery] ModelQuery query)
     {
-        var models = await _service.GetAllAsync();
+        var models = await _service.GetAllAsync(query);
         return Ok(models);
     }
 

@@ -26,16 +26,28 @@ builder.Services.AddSingleton(_ =>
 
 builder.Services.AddTransient<WikidataClient>();
 builder.Services.AddScoped<ManufacturerImporter>();
+builder.Services.AddScoped<ModelImporter>();
 
 using var host = builder.Build();
 using var scope = host.Services.CreateScope();
 
-var importer = scope.ServiceProvider.GetRequiredService<ManufacturerImporter>();
+var manufacturerImporter = scope.ServiceProvider.GetRequiredService<ManufacturerImporter>();
+var modelImporter = scope.ServiceProvider.GetRequiredService<ModelImporter>();
 
 Console.WriteLine("Importerar tillverkare från Wikidata...");
-var result = await importer.ImportAsync();
+var manufacturerResult = await manufacturerImporter.ImportAsync();
+PrintResult(manufacturerResult);
 
-Console.WriteLine($"Nya:          {result.Created}");
-Console.WriteLine($"Kopplade:     {result.Linked}");
-Console.WriteLine($"Uppdaterade:  {result.Updated}");
-Console.WriteLine($"Oförändrade:  {result.Unchanged}");
+Console.WriteLine();
+Console.WriteLine("Importerar modeller från Wikidata...");
+var modelResult = await modelImporter.ImportAsync();
+PrintResult(modelResult);
+
+static void PrintResult(ImportResult result)
+{
+    Console.WriteLine($"Nya:          {result.Created}");
+    Console.WriteLine($"Kopplade:     {result.Linked}");
+    Console.WriteLine($"Uppdaterade:  {result.Updated}");
+    Console.WriteLine($"Oförändrade:  {result.Unchanged}");
+    Console.WriteLine($"Överhoppade:  {result.Skipped}");
+}

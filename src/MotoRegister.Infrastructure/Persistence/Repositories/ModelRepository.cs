@@ -1,5 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using MotoRegister.Application.Common;
 using MotoRegister.Application.Interfaces;
+using MotoRegister.Application.Queries;
 using MotoRegister.Domain.Entities;
 
 namespace MotoRegister.Infrastructure.Persistence.Repositories;
@@ -13,14 +15,42 @@ public class ModelRepository : IModelRepository
         _context = context;
     }
 
-    public async Task<IReadOnlyList<Model>> GetAllAsync()
+    public async Task<PagedResult<Model>> GetAllAsync(ModelQuery query)
     {
-        return await _context.Models
+        IQueryable<Model> models = _context.Models
             .AsNoTracking()
-            .Include(m => m.Manufacturer)
+            .Include(m => m.Manufacturer);
+
+        if (query.ManufacturerId is not null)
+        {
+            models = models.Where(m => m.ManufacturerId == query.ManufacturerId);
+        }
+
+        if (query.Category is not null)
+        {
+            models = models.Where(m => m.Category == query.Category);
+        }
+
+        if (!string.IsNullOrWhiteSpace(query.Search))
+        {
+            var pattern = LikePattern.Contains(query.Search);
+
+            models = models.Where(m =>
+                EF.Functions.ILike(m.Name, pattern) ||
+                EF.Functions.ILike(m.Manufacturer.Name, pattern));
+        }
+
+        var totalCount = await models.CountAsync();
+
+        var items = await models
             .OrderBy(m => m.Manufacturer.Name)
             .ThenBy(m => m.Name)
+            .ThenBy(m => m.Id)
+            .Skip((query.Page - 1) * query.PageSize)
+            .Take(query.PageSize)
             .ToListAsync();
+
+        return new PagedResult<Model>(items, query.Page, query.PageSize, totalCount);
     }
 
     public Task<Model?> GetByIdAsync(int id)

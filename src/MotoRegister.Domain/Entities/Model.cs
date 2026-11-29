@@ -9,6 +9,7 @@ public class Model
     public MotorcycleCategory? Category { get; set; }
     public int? ProductionYearStart { get; set; }
     public int? ProductionYearEnd { get; set; }
+    public string? WikidataId { get; set; }
 
     public int ManufacturerId { get; set; }
     public Manufacturer Manufacturer { get; set; } = null!;
